@@ -32,12 +32,12 @@
 //   - Sells never take the position below 50% of equity, so the heartbeat
 //     can never sell the trend exposure away.
 //
-// Measured on the dev window (grade-local, --driver process): dev PnL
-// +16.64 USDC, 133 trades, max drawdown 3.33%, guardrails met. On fresh
-// 240-bar windows (the race condition): mean +1.88 USDC per window, worst
-// -5.98, 22 trades in every window, 0 rejected orders. The previous bot
-// scored +9.77 on dev but -0.02 mean on fresh windows: its dip-buying only
-// looked good because its position carried across the continuous dev run.
+// Measured on the dev window (grade-local, --driver process, confirmed
+// 2026-12-01): dev PnL +16.640464 USDC, 133 trades, 0 rejected, max drawdown
+// 3.33%, guardrails met. On fresh 240-bar windows (the race condition): mean
+// +1.88 USDC per window, worst -5.98, 22 trades in every window. The previous
+// bot scored +9.77 on dev but -0.02 mean on fresh windows: its dip-buying
+// only looked good because its position carried across the continuous dev run.
 //
 // Determinism: no floats anywhere (all money is bigint, all decisions are
 // integer counters and comparisons), no clock, no environment, no
