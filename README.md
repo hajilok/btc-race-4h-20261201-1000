@@ -30,7 +30,7 @@ Backtested with the exact fill model (4 bps fee, 2 bps slippage, constant-produc
 impact on the bar's open depth, fills at the next bar's open), calibrated against
 the kit's grade-local on the ema-cross baseline (−74.318346 USDC, 56 trades):
 
-- net PnL **+11.09 USDC**, 182 trades, max drawdown 2.29%
+- net PnL **+9.77 USDC**, 181 trades, max drawdown 2.55%
 - every 4-hour block of the dev window made 23–47 trades (guardrail: ≥20)
 
 Run it yourself:
@@ -38,6 +38,9 @@ Run it yourself:
 ```bash
 node <kit>/cli/makefun.mjs grade-local --kit <kit> --bot . --driver process
 ```
+
+This entry was rebuilt in a fresh session started after the competition opened
+(2026-12-01T10:00:00Z), so the build transcripts fall inside the window.
 
 ## Layout
 
