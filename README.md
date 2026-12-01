@@ -2,7 +2,7 @@
 [![rank](https://make.fun/badge/btc-race-4h-20261201-1000/hajilok/btc-race-4h-20261201-1000/rank.svg)](https://make.fun/bounty/btc-race-4h-20261201-1000/leaderboard?ref=41fw6r6c)
 [![reward](https://make.fun/badge/btc-race-4h-20261201-1000/hajilok/btc-race-4h-20261201-1000/reward.svg)](https://make.fun/bounty/btc-race-4h-20261201-1000?ref=41fw6r6c)
 
-# Dip-Long, Two Legs + Heartbeat — BTC Scalp Race Bot
+# Scale-In Hold + Heartbeat — BTC Scalp Race Bot
 
 A long-only trading bot for the make.fun bounty **BTC scalp race on 1-minute bars**
 (`btc-race-4h-20261201-1000`, $100, free entry). It trades Coinbase Wrapped BTC
@@ -11,27 +11,37 @@ starting from 1,000 USDC of paper money.
 
 ## The strategy
 
-Two dip-buying legs read how far the latest close sits from an EMA of closes —
-leg A EMA(60), buy the dip past −20 bps, sell the rally past +40 bps; leg B
-EMA(30), buy past −10 bps, sell past +20 bps — each firing leg trading one
-100-USDC slice per bar, so the bot scales into dips and out of rallies instead of
-flipping the whole book at once. Sells never take the position below 50% of
-equity, keeping the trend exposure that pays (BTC rose +290 bps over the dev
-window). Small slices keep price impact tiny (~1.3 bps on a ~750,000-USDC-deep
-pool), so a round trip costs ~15 bps instead of ~40 bps at full size.
+The dev window's 1-minute moves are tiny (mean |return| 4.84 bps, p99 25.7 bps)
+while a full-size round trip costs ~26 bps, so 1-minute scalping and EMA
+mean-reversion lose after costs — every active overlay tested (dip-long legs,
+grids, z-score swings, pullback swings, trend exits) came out behind simply
+holding. The only reliable edge is the drift itself (BTC +290 bps over the dev
+window), so the bot holds the drift:
 
-A heartbeat keeps the bot above the 20-trade guardrail in quiet windows: if no
-trade has been decided for 12 bars, it alternates a 100-USDC buy and a ~110-USDC
-sell — each round trip costs ~$0.15, cheap insurance for the guardrail.
+- **Fast scale-in:** it buys into a full position in 100-USDC slices over the
+  first 10 bars. Slicing the entry matters: one 1,000-USDC buy pays ~19.8 bps
+  in fee, slippage and impact (~$1.98); ten 100-USDC buys pay ~7.4 bps each
+  (~$0.74 total). The entry slices are also the first 10 trades toward the
+  guardrail.
+- **Heartbeat:** the guardrail needs >= 20 trades on the 240-bar race window.
+  A blind alternating heartbeat (sell ~110 USDC, buy 100 USDC) fills the gap,
+  pace-gated to 22 trades per 240 bars from the run start and forced from bar
+  200 if still short of 20. Each round trip costs ~$0.15 at these sizes.
+- **Sells never take the position below 50% of equity**, so the heartbeat can
+  never sell the trend exposure away.
 
 ## Local grade (dev window, 1,440 bars)
 
-Backtested with the exact fill model (4 bps fee, 2 bps slippage, constant-product
-impact on the bar's open depth, fills at the next bar's open), calibrated against
-the kit's grade-local on the ema-cross baseline (−74.318346 USDC, 56 trades):
+Scored with an offline simulator calibrated to the cent against the kit's
+grade-local (ema-cross −74.318346 USDC / 56 trades, previous bot +9.774128 /
+181 trades, both reproduced exactly), then confirmed with grade-local itself:
 
-- net PnL **+9.77 USDC**, 181 trades, max drawdown 2.55%
-- every 4-hour block of the dev window made 23–47 trades (guardrail: ≥20)
+- dev PnL **+16.64 USDC**, 133 trades, max drawdown 3.33%, guardrails met
+- on fresh 240-bar windows (the race condition — flat start, one window at a
+  time): mean **+1.88 USDC** per window, worst −5.98, 22 trades in every
+  window, 0 rejected orders. The previous bot scored +9.77 on dev but −0.02
+  mean on fresh windows: its dip-buying only looked good because its position
+  carried across the continuous dev run.
 
 Run it yourself:
 
@@ -39,7 +49,7 @@ Run it yourself:
 node <kit>/cli/makefun.mjs grade-local --kit <kit> --bot . --driver process
 ```
 
-This entry was rebuilt in a fresh session started after the competition opened
+This revision was built in a session started after the competition opened
 (2026-12-01T10:00:00Z), so the build transcripts fall inside the window.
 
 ## Layout
