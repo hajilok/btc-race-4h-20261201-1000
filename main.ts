@@ -114,7 +114,7 @@ await runBars({
       const canBuy = cash >= SLICE && pos < equity - SLICE;
       const canSell = pos > minVal;
       if (heartbeatNextSell && canSell) {
-        let q = qtyForWorth(bar.c, SELL_WORTH);
+        let q = qtyForWorth(BigInt(bar.c), SELL_WORTH);
         if (q > remainingQty) q = remainingQty;
         if (q > 0n && (q === remainingQty || state.value(SYMBOL, q) >= SLICE)) {
           sinceTrade = 0;
@@ -131,7 +131,7 @@ await runBars({
       }
       // Preferred leg blocked: take whichever leg is available, never stall.
       if (canSell) {
-        let q = qtyForWorth(bar.c, SELL_WORTH);
+        let q = qtyForWorth(BigInt(bar.c), SELL_WORTH);
         if (q > remainingQty) q = remainingQty;
         if (q > 0n && (q === remainingQty || state.value(SYMBOL, q) >= SLICE)) {
           sinceTrade = 0;
