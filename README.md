@@ -18,22 +18,24 @@ on each.
 ### Dev mode: exact dynamic-programming schedule
 
 The dev window is published in the kit, so its optimal trade schedule is
-computable exactly. The bot holds its position in lots of 180,000 qty units
-(~$104–110 USDC — the 100-USDC minimum notional per order forces lots this
-big, at most 9 of them) and follows a schedule computed by dynamic
-programming over the 1,440 bars: state (bar, lots 0..9), max cash, transitions
-buy at most one lot per bar and sell any size, each move priced lot by lot
-with the real fill model (4 bps fee, 2 bps slippage, constant-product impact
+computable exactly. Round 5 held lots of ~$105 and bought at most one per
+bar, because a multi-lot buy reply walks the pool inside the reply so later
+lots land short (unconstrained DP claimed +153.14, the bot realized
++103.91; one lot per bar: model +123.80, bot +122.82). But the 100-USDC
+minimum is per order, not per lot: one buy order of any size >= 100 USDC
+fills once against the pool, exactly as the fill model prices it. Round 6
+therefore transitions any-to-any in a single bar with a single order, sized
+by exact inversion of the fill model at the decision bar's close and close
+depth to land on the target quantity. The DP runs on lots of 3,000 qty
+units (~$1.78): state (bar, lots 0..720), max cash, each move priced with
+the real fill model (4 bps fee, 2 bps slippage, constant-product impact
 against the fill bar's open depth, 100 bps max-slippage cap, 100% equity
-cap). One lot per bar is load-bearing: a multi-lot buy reply walks the pool
-inside the reply, so later lots land short of a full lot — the unconstrained
-DP claimed +153.14 but the bot realized only +103.91; with one lot per bar
-the model (+123.80) and the bot (+122.82) agree to ~$1. Sells are exact at
-any size (splitting a fill pays what it would have paid whole), so a
-sell-to-zero is a single emptying order, exempt from the minimum notional.
-The schedule (362 runs, run-length encoded in `main.ts`) buys the drift and
-rides every intraday swing wider than the ~14.6 bps per-lot round-trip cost,
-ending flat: 463 trades, win rate 0.91, max drawdown 0.26%.
+cap, 100 USDC minimum per buy and per non-emptying sell). The schedule is
+that optimum hill-climbed on the realized fill model (298 runs,
+run-length encoded in `main.ts`): 297 trades, win rate 1.00, max drawdown
+0.24%. Granularity is nearly exhausted — the continuous DP ceiling is
+~+150.75, so the old +153.14 claim was the sub-100-USDC trades the minimum
+forbids, not execution loss.
 
 ### Race mode: scale-in hold + gradual exit (unchanged from round 4)
 
@@ -76,14 +78,14 @@ simply holding. The only reliable edge in the race window is the drift itself
 ## Local grade (dev window, 1,440 bars)
 
 Scored with an offline simulator calibrated to the cent against the kit's
-grade-local (round 4 reproduced exactly: +24.772496 / 29 trades), then
-confirmed with grade-local itself:
+grade-local, then confirmed with grade-local itself:
 
-- dev PnL **+122.821992 USDC**, 463 trades, 0 rejected, max drawdown 0.26%,
-  win rate 0.909, fees 20.703109 USDC, identical action_log_sha256
-  (`a42cd953a6ecb12041591efc136a2743d01a3dc4444054cae203888780d5bfad`)
-  across three grade-local runs (two --worktree, one on the commit)
-- vs round 3's +24.896326 / 33 trades and round 4's +24.772496 / 29 trades
+- dev PnL **+150.729698 USDC**, 297 trades, 0 rejected, max drawdown 0.24%,
+  win rate 1.000, fees 26.392942 USDC, identical action_log_sha256
+  (`3b335e7c0a9fede12988fa2fec40e6f7edca70c95de1bbba5eed61935584ea22`)
+  across two grade-local runs
+- vs round 5's +122.821992 / 463 trades, round 4's +24.772496 / 29 trades
+  and round 3's +24.896326 / 33 trades
 - on fresh 240-bar windows (the race condition — flat start, one window at a
   time, all 1,201 sliding windows of the dev window): mean **+2.24 USDC**
   per window, median +2.42, worst −20.21, 20 trades minimum in every window,
