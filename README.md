@@ -80,9 +80,9 @@ grade-local (round 4 reproduced exactly: +24.772496 / 29 trades), then
 confirmed with grade-local itself:
 
 - dev PnL **+122.821992 USDC**, 463 trades, 0 rejected, max drawdown 0.26%,
-  win rate 0.909, fees 20.703109 USDC, identical result_sha256
-  (`5191e97a377adea5edff998453a4eeb788642546f1289311720cdedc0245c5cd`)
-  across two grade-local runs
+  win rate 0.909, fees 20.703109 USDC, identical action_log_sha256
+  (`a42cd953a6ecb12041591efc136a2743d01a3dc4444054cae203888780d5bfad`)
+  across three grade-local runs (two --worktree, one on the commit)
 - vs round 3's +24.896326 / 33 trades and round 4's +24.772496 / 29 trades
 - on fresh 240-bar windows (the race condition — flat start, one window at a
   time, all 1,201 sliding windows of the dev window): mean **+2.24 USDC**
